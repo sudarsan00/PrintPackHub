@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PrintPackJobs - Architecture & API Documentation
 
-## Getting Started
+Welcome to the internal source documentation for **PrintPackJobs**, a highly specialized niche job board catering to the printing and packaging industry.
 
-First, run the development server:
+## Frameworks and Tooling
+- **Frontend/Backend:** Next.js 15 (App Router, Turbopack)
+- **Database:** Prisma ORM w/ SQLite (for rapid local MVP testing, convertible to PostgreSQL)
+- **Styling:** Tailwind CSS + custom Shadcn UI components
+- **Auth:** NextAuth.js (Custom Credential Provider, JWT tracking user ID and Role)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Database Schema Highlights
+- `User`: Base table handling authentication, linked to either a `JobSeekerProfile` or `CompanyProfile`.
+- `Job`: A company listing requiring associated skills and experience.
+- `Application`: A bridging table tracking a Seeker's application to a Job with enum-like dynamic tracking statuses.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Secure Middleware Routing
+- Auth routes (`/login`, `/register`) are un-guarded.
+- The `middleware.ts` guards generic `/dashboard` and role-specific branches (`/seeker`, `/company`, `/admin`) by reading the JWT session token injected by NextAuth. If an unauthorized role attempts to access a protected silo, they are bounced back/redirected.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Primary API Endpoints
+All custom APIs reside under `src/app/api/`. 
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### `POST /api/auth/register`
+- Registers a new user. Conditionally builds the `CompanyProfile` or `JobSeekerProfile` based on the requested user role. Password hashes via `bcryptjs`.
 
-## Learn More
+### `GET /api/jobs`
+- Fetches paginated/unpaginated Job resources. Capable of receiving `query` and `location` search parameters. Exuses Prisma `contains` text searching logic for the DB.
 
-To learn more about Next.js, take a look at the following resources:
+### `POST /api/jobs/:id/apply`
+- Used by Seekers on a Job Details page to insert an `Application`. Prevents duplicated applications by checking existing DB entries.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### `POST /api/jobs`
+- Used directly by Companies to instantiate and post a new Job linked to their profile ID. 
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### `PATCH /api/applications/:id`
+- Administrative endpoint for Companies to mutate the state of a specific `Application` (e.g., APPLIED -> SELECTED -> REJECTED). Ensures the requester actually securely owns the parent Job post.
 
-## Deploy on Vercel
+### `PATCH /api/admin/companies/:id`
+- Super-Admin tool to approve/verify a Company profile.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Mock Integrations
+- **AI Chatbot:** The `Chatbot.tsx` component simulates natural text replies. An integration layer for OpenAI `completion` APIs can be attached to the `handleSend` function natively.
+- **File Uploading:** the `SeekerProfile` form simulates picking files and pushing URL strings to the Database for the MVP without demanding bucket provisioning or large blob payloads upfront.
