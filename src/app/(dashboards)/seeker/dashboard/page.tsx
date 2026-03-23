@@ -1,9 +1,9 @@
+import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { mockUserProfiles } from "@/lib/mockData";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default async function SeekerDashboard() {
     const session = await getServerSession(authOptions);
@@ -12,10 +12,21 @@ export default async function SeekerDashboard() {
         redirect("/login");
     }
 
-    // Use Mock Data for Demo
-    const profile: any = mockUserProfiles[session.user.id as keyof typeof mockUserProfiles];
+    const profile = await prisma.jobSeekerProfile.findUnique({
+        where: { userId: session.user.id },
+        include: {
+            applications: {
+                include: {
+                    job: {
+                        include: { company: true }
+                    }
+                },
+                orderBy: { appliedAt: "desc" }
+            }
+        }
+    });
 
-    if (!profile) return <div>Profile not found for this demo user. Feel free to interact with the UI.</div>;
+    if (!profile) return <div>Profile not found. Please ensure you have a job seeker profile.</div>;
 
     return (
         <div className="container mx-auto p-8">

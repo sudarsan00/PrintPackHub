@@ -1,4 +1,4 @@
-import { mockCandidates } from "@/lib/mockData";
+import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -7,8 +7,9 @@ import Link from "next/link";
 export default async function CandidateProfilePage({ params }: { params: { id: string } }) {
     const { id } = await params;
 
-    // In our mock setup, the candidate ID might actually be the profile ID
-    const candidate = mockCandidates.find(c => c.id === id);
+    const candidate = await prisma.jobSeekerProfile.findUnique({
+        where: { id }
+    });
 
     if (!candidate) {
         notFound();
@@ -53,7 +54,7 @@ export default async function CandidateProfilePage({ params }: { params: { id: s
                     <div>
                         <h3 className="text-xl font-semibold mb-4 border-b pb-2">Professional Skills</h3>
                         <div className="flex flex-wrap gap-2">
-                            {candidate.skills.map((skill, i) => (
+                            {candidate.skills.split(",").map((skill: string, i: number) => (
                                 <Badge key={i} variant="secondary" className="text-sm px-3 py-1 bg-primary/5 text-primary border-primary/10">
                                     {skill.trim()}
                                 </Badge>
@@ -64,7 +65,7 @@ export default async function CandidateProfilePage({ params }: { params: { id: s
                     <div>
                         <h3 className="text-xl font-semibold mb-4 border-b pb-2">Background Summary</h3>
                         <p className="text-slate-700 leading-relaxed italic">
-                            "Skilled professional with {candidate.experience} years of experience in the printing and packaging industry, specialized in {candidate.skills.slice(0, 2).join(" and ")}."
+                            "Skilled professional with {candidate.experience} years of experience in the printing and packaging industry, specialized in {candidate.skills.split(",").slice(0, 2).join(" and ")}."
                         </p>
                     </div>
                 </div>

@@ -1,6 +1,6 @@
-# PrintPackJobs - Architecture & API Documentation
+# PrintPackHub - Architecture & API Documentation
 
-Welcome to the internal source documentation for **PrintPackJobs**, a highly specialized niche job board catering to the printing and packaging industry.
+Welcome to the internal source documentation for **PrintPackHub**, a highly specialized niche job board catering to the printing and packaging industry.
 
 ## Frameworks and Tooling
 - **Frontend/Backend:** Next.js 15 (App Router, Turbopack)

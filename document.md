@@ -1,6 +1,6 @@
-# PrintPackJobs - Implementation Documentation
+# PrintPackHub - Implementation Documentation
 
-This document provides a comprehensive overview of the technical implementation, architectural flow, and libraries used in the **PrintPackJobs** portal.
+This document provides a comprehensive overview of the technical implementation, architectural flow, and libraries used in the **PrintPackHub** portal.
 
 ---
 
@@ -20,7 +20,7 @@ This document provides a comprehensive overview of the technical implementation,
 - **Prisma (ORM):** Used for type-safe database access. It maps our TypeScript models to the database schema, reducing runtime errors and improving developer productivity.
 - **NextAuth.js:** Handles authentication. It currently uses a **Credentials Provider** with a dual-mode implementation:
   - **Real-Time Registration:** New users are hashed with `bcryptjs` and saved to the database via Prisma.
-  - **Mock Demo Mode:** For demonstration purposes, specific credentials (`admin@printpackjobs.com`, etc.) bypass the database to ensure immediate availability during presentations.
+  - **Mock Demo Mode:** For demonstration purposes, specific credentials (`admin@printpackhub.com`, etc.) bypass the database to ensure immediate availability during presentations.
 - **Bcrypt.js:** Industry-standard password hashing for secure storage.
 - **Date-fns:** Used for human-readable time formatting (e.g., "Posted 2 days ago").
 
@@ -73,4 +73,4 @@ To ensure the portal remains functional even without a local database setup duri
 ## 5. Why these choices?
 - **Performance:** Next.js Server Components reduce the JavaScript bundle size by rendering the UI on the server.
 - **Scalability:** Prisma makes it easy to migrate from a small SQLite DB to a production-grade PostgreSQL DB in the future.
-- **User Experience:** shadcn + Tailwind allows us to create a high-end, custom look that differentiates PrintPackJobs from generic job boards.
+- **User Experience:** shadcn + Tailwind allows us to create a high-end, custom look that differentiates PrintPackHub from generic job boards.

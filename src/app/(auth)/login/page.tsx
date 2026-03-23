@@ -37,7 +37,7 @@ export default function LoginSelectionPage() {
                 </div>
 
                 <div className="mt-10 text-slate-500">
-                    New to PrintPackJobs? <Link href="/register" className="text-blue-600 font-medium hover:underline">Create an account</Link>
+                    New to PrintPackHub? <Link href="/register" className="text-blue-600 font-medium hover:underline">Create an account</Link>
                 </div>
             </div>
         </div>

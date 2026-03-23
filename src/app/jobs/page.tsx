@@ -1,4 +1,5 @@
-import { mockJobs } from "@/lib/mockData";
+import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,17 +12,27 @@ export default async function JobsSearchPage(
     }
 ) {
     const searchParams = await props.searchParams;
-    const query = typeof searchParams.q === "string" ? searchParams.q.toLowerCase() : "";
-    const location = typeof searchParams.location === "string" ? searchParams.location.toLowerCase() : "";
+    const query = typeof searchParams.q === "string" ? searchParams.q : "";
+    const loc = typeof searchParams.location === "string" ? searchParams.location : "";
 
-    // Offline mock data filtering
-    const jobs = mockJobs.filter(job => {
-        const matchesQuery = query === "" ||
-            job.title.toLowerCase().includes(query) ||
-            job.skills.some(skill => skill.toLowerCase().includes(query));
-        const matchesLocation = location === "" || job.location.toLowerCase().includes(location);
+    // Real DB Fetching logic via Prisma
+    const where: Prisma.JobWhereInput = {
+        isOpen: true,
+        AND: [
+            query ? {
+                OR: [
+                    { title: { contains: query } },
+                    { skills: { contains: query } }
+                ]
+            } : {},
+            loc ? { location: { contains: loc } } : {}
+        ]
+    };
 
-        return job.isOpen && matchesQuery && matchesLocation;
+    const jobs = await prisma.job.findMany({
+        where,
+        include: { company: true },
+        orderBy: { createdAt: "desc" }
     });
 
     return (
@@ -42,7 +53,7 @@ export default async function JobsSearchPage(
                     <Input
                         name="location"
                         placeholder="City, state, or remote"
-                        defaultValue={location}
+                        defaultValue={loc}
                         className="w-full text-lg h-12"
                     />
                 </div>
@@ -84,33 +95,33 @@ export default async function JobsSearchPage(
                     ) : (
                         <div className="grid gap-4">
                             {jobs.map((job) => (
-                                <Card key={job.id} className="hover:shadow-md transition-shadow group cursor-pointer overflow-hidden border-border/60">
-                                    <CardContent className="p-6">
-                                        <div className="flex justify-between items-start gap-4">
-                                            <div>
-                                                <Link href={`/jobs/${job.id}`} className="group-hover:text-primary transition-colors">
-                                                    <h2 className="text-2xl font-bold mb-1">{job.title}</h2>
-                                                </Link>
-                                                <div className="text-muted-foreground font-medium mb-3">
-                                                    {job.company.companyName} • {job.location}
-                                                </div>
+                                <Link key={job.id} href={`/jobs/${job.id}`} className="block">
+                                    <Card className="hover:shadow-lg hover:border-primary/50 transition-all duration-300 group cursor-pointer overflow-hidden border-border/60">
+                                        <CardContent className="p-6">
+                                            <div className="flex justify-between items-start gap-4">
+                                                <div>
+                                                    <h2 className="text-2xl font-bold mb-1 group-hover:text-primary transition-colors">{job.title}</h2>
+                                                    <div className="text-muted-foreground font-medium mb-3">
+                                                        {job.company.companyName} • {job.location}
+                                                    </div>
 
-                                                <div className="flex flex-wrap gap-2 mb-4">
-                                                    <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-100">{job.jobType}</Badge>
-                                                    <Badge variant="secondary" className="bg-green-50 text-green-700 hover:bg-green-100">{job.experienceLevel} exp</Badge>
-                                                    {job.salary && <Badge variant="outline">{job.salary}</Badge>}
-                                                </div>
+                                                    <div className="flex flex-wrap gap-2 mb-4">
+                                                        <Badge variant="secondary" className="bg-blue-50 text-blue-700 hover:bg-blue-100">{job.jobType}</Badge>
+                                                        <Badge variant="secondary" className="bg-green-50 text-green-700 hover:bg-green-100">{job.experienceLevel} exp</Badge>
+                                                        {job.salary && <Badge variant="outline">{job.salary}</Badge>}
+                                                    </div>
 
-                                                <p className="text-sm text-muted-foreground line-clamp-2">
-                                                    {job.description}
-                                                </p>
+                                                    <p className="text-sm text-muted-foreground line-clamp-2">
+                                                        {job.description}
+                                                    </p>
+                                                </div>
+                                                <div className="shrink-0">
+                                                    <Button variant="outline" className="group-hover:bg-primary group-hover:text-primary-foreground transition-all">View Details</Button>
+                                                </div>
                                             </div>
-                                            <Link href={`/jobs/${job.id}`} className="shrink-0">
-                                                <Button variant="default">Apply</Button>
-                                            </Link>
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                        </CardContent>
+                                    </Card>
+                                </Link>
                             ))}
                         </div>
                     )}

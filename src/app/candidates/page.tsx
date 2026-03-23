@@ -1,4 +1,5 @@
-import { mockCandidates } from "@/lib/mockData";
+import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,32 +12,37 @@ export default async function CandidatesSearchPage(
     }
 ) {
     const searchParams = await props.searchParams;
-    const query = typeof searchParams.q === "string" ? searchParams.q.toLowerCase() : "";
-    const location = typeof searchParams.location === "string" ? searchParams.location.toLowerCase() : "";
+    const query = typeof searchParams.q === "string" ? searchParams.q : "";
+    const loc = typeof searchParams.location === "string" ? searchParams.location : "";
 
     // Normalize experience filter
     const expParam = searchParams.exp;
     const selectedExps = typeof expParam === "string" ? [expParam] : Array.isArray(expParam) ? expParam : [];
 
-    // Offline mock candidate filtering
-    const candidates = mockCandidates.filter(c => {
-        const matchesQuery = query === "" ||
-            c.fullName.toLowerCase().includes(query) ||
-            c.skills.some(skill => skill.toLowerCase().includes(query));
-        const matchesLocation = location === "" || c.location.toLowerCase().includes(location);
+    // Experience Level Filter logic for Prisma
+    let expWhere: Prisma.JobSeekerProfileWhereInput = {};
+    if (selectedExps.length === 1) {
+        if (selectedExps[0] === "entry") expWhere = { experience: { lte: 2 } };
+        else if (selectedExps[0] === "mid-senior") expWhere = { experience: { gt: 2 } };
+    }
 
-        // Experience Level Filter
-        let matchesExp = true;
-        if (selectedExps.length > 0) {
-            matchesExp = selectedExps.some(exp => {
-                if (exp === "entry") return c.experience <= 2;
-                if (exp === "mid-senior") return c.experience > 2;
-                return false;
-            });
-        }
+    const where: Prisma.JobSeekerProfileWhereInput = {
+        AND: [
+            expWhere,
+            query ? {
+                OR: [
+                    { fullName: { contains: query } },
+                    { skills: { contains: query } }
+                ]
+            } : {},
+            loc ? { location: { contains: loc } } : {}
+        ]
+    };
 
-        return matchesQuery && matchesLocation && matchesExp;
-    }).sort((a, b) => b.experience - a.experience);
+    const candidates = await prisma.jobSeekerProfile.findMany({
+        where,
+        orderBy: { experience: "desc" }
+    });
 
     return (
         <div className="container mx-auto p-4 md:p-8">
@@ -56,7 +62,7 @@ export default async function CandidatesSearchPage(
                         <Input
                             name="location"
                             placeholder="City, state, or remote"
-                            defaultValue={location}
+                            defaultValue={loc}
                             className="w-full text-lg h-12"
                         />
                     </div>
@@ -135,7 +141,7 @@ export default async function CandidatesSearchPage(
                                             <div className="space-y-1">
                                                 <span className="text-sm font-medium block">Top Skills:</span>
                                                 <div className="flex flex-wrap gap-1">
-                                                    {candidate.skills.map((skill: string, index: number) => (
+                                                    {candidate.skills.split(",").map((skill: string, index: number) => (
                                                         <Badge key={index} variant="secondary" className="text-xs font-normal">
                                                             {skill.trim()}
                                                         </Badge>

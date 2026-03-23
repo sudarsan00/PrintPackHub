@@ -1,7 +1,7 @@
+import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { redirect } from "next/navigation";
-import { mockUserProfiles, mockJobs } from "@/lib/mockData";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -12,9 +12,21 @@ export default async function CompanyDashboard() {
         redirect("/login");
     }
 
-    const profile: any = mockUserProfiles[session.user.id as keyof typeof mockUserProfiles];
+    const profile = await prisma.companyProfile.findUnique({
+        where: { userId: session.user.id },
+        include: {
+            jobs: {
+                include: {
+                    _count: {
+                        select: { applications: true }
+                    }
+                },
+                orderBy: { createdAt: "desc" }
+            }
+        }
+    });
 
-    if (!profile) return <div>Company profile not found for this demo user. Feel free to explore the UI.</div>;
+    if (!profile) return <div>Company profile not found. Please ensure your profile is set up.</div>;
 
     return (
         <div className="container mx-auto p-8">

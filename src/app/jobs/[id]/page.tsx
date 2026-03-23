@@ -1,4 +1,4 @@
-import { mockJobs, mockUserProfiles } from "@/lib/mockData";
+import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
@@ -9,7 +9,10 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 export default async function JobDetailsPage({ params }: { params: { id: string } }) {
     const { id } = await params;
 
-    const job = mockJobs.find(j => j.id === id);
+    const job = await prisma.job.findUnique({
+        where: { id },
+        include: { company: true }
+    });
 
     if (!job) {
         notFound();
@@ -19,9 +22,20 @@ export default async function JobDetailsPage({ params }: { params: { id: string 
     let hasApplied = false;
 
     if (session?.user?.role === "JOB_SEEKER") {
-        const profile: any = mockUserProfiles[session.user.id as keyof typeof mockUserProfiles];
-        if (profile?.applications?.some((app: any) => app.job.id === id)) {
-            hasApplied = true;
+        const profile = await prisma.jobSeekerProfile.findUnique({
+            where: { userId: session.user.id }
+        });
+
+        if (profile) {
+            const application = await prisma.application.findUnique({
+                where: {
+                    jobId_jobSeekerId: {
+                        jobId: id,
+                        jobSeekerId: profile.id
+                    }
+                }
+            });
+            if (application) hasApplied = true;
         }
     }
 
@@ -55,7 +69,7 @@ export default async function JobDetailsPage({ params }: { params: { id: string 
 
                     <h3 className="text-xl font-semibold mb-4">Required Skills</h3>
                     <div className="flex flex-wrap gap-2">
-                        {job.skills.map((skill: string, i: number) => (
+                        {job.skills.split(",").map((skill: string, i: number) => (
                             <Badge key={i} variant="secondary" className="font-normal">{skill.trim()}</Badge>
                         ))}
                     </div>

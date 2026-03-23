@@ -16,17 +16,27 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Missing credentials");
                 }
 
-                // Mock Users for Demo purposes
+                // Database lookup
+                /* 
+                // Keep for later testing:
                 const mockUsers = [
-                    { id: "mock-admin", email: "admin@printpackjobs.com", password: "admin123", role: "ADMIN" },
-                    { id: "mock-company1", email: "company1@printpackjobs.com", password: "company123", role: "COMPANY" },
-                    { id: "mock-seeker1", email: "candidate1@printpackjobs.com", password: "seeker123", role: "JOB_SEEKER" },
+                    { id: "mock-admin", email: "admin@printpackhub.com", password: "admin123", role: "ADMIN" },
+                    { id: "mock-company1", email: "company1@printpackhub.com", password: "company123", role: "COMPANY" },
+                    { id: "mock-seeker1", email: "candidate1@printpackhub.com", password: "seeker123", role: "JOB_SEEKER" },
                 ];
+                */
+                const user = await prisma.user.findUnique({
+                    where: { email: credentials.email },
+                });
 
-                const user = mockUsers.find(u => u.email === credentials.email);
+                if (!user || !user.passwordHash) {
+                    throw new Error("Invalid credentials or user not found");
+                }
 
-                if (!user || user.password !== credentials.password) {
-                    throw new Error("Invalid credentials");
+                const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
+
+                if (!isValid) {
+                    throw new Error("Invalid password");
                 }
 
                 return {

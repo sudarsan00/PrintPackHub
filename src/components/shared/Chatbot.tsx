@@ -11,7 +11,7 @@ type Message = {
 };
 
 const initialMessages: Message[] = [
-    { role: "bot", content: "Hi there! I'm the PrintPackJobs AI Assistant. How can I help you today?" }
+    { role: "bot", content: "Hi there! I'm the PrintPackHub AI Assistant. How can I help you today?" }
 ];
 
 export default function Chatbot() {
@@ -81,8 +81,8 @@ export default function Chatbot() {
                             <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                                 <div
                                     className={`max-w-[80%] p-3 rounded-2xl text-sm ${msg.role === "user"
-                                            ? "bg-primary text-primary-foreground rounded-br-none"
-                                            : "bg-muted text-foreground rounded-bl-none border"
+                                        ? "bg-primary text-primary-foreground rounded-br-none"
+                                        : "bg-muted text-foreground rounded-bl-none border"
                                         }`}
                                 >
                                     {msg.content}

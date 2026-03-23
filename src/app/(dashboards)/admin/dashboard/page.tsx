@@ -1,8 +1,7 @@
+import prisma from "@/lib/prisma";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { redirect } from "next/navigation";
-import { mockAdminStats } from "@/lib/mockData";
-import { Button } from "@/components/ui/button";
 import AdminActions from "./AdminActions";
 
 export default async function AdminDashboard() {
@@ -12,8 +11,24 @@ export default async function AdminDashboard() {
         redirect("/login");
     }
 
-    // Use Mock Data for Demo
-    const { userCount, companyCount, jobCount, applicationCount, unapprovedCompanies, recentJobs } = mockAdminStats;
+    // Real-time Database Counts
+    const [userCount, companyCount, jobCount, applicationCount] = await Promise.all([
+        prisma.jobSeekerProfile.count(),
+        prisma.companyProfile.count(),
+        prisma.job.count(),
+        prisma.application.count(),
+    ]);
+
+    const unapprovedCompanies = await prisma.companyProfile.findMany({
+        where: { isApproved: false },
+        include: { user: true }
+    });
+
+    const recentJobs = await prisma.job.findMany({
+        take: 5,
+        orderBy: { createdAt: "desc" },
+        include: { company: true }
+    });
 
     return (
         <div className="container mx-auto p-4 md:p-8">

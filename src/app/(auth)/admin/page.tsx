@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
     };
 
     const handleDemoFill = () => {
-        setEmail("admin@printpackjobs.com");
+        setEmail("admin@printpackhub.com");
         setPassword("admin123");
     };
 
@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
                 <CardHeader className="space-y-1 text-center">
                     <CardTitle className="text-2xl font-bold tracking-tight text-white">Admin Portal</CardTitle>
                     <CardDescription className="text-slate-400">
-                        Secure login for PrintPackJobs administrators
+                        Secure login for PrintPackHub administrators
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleLogin}>

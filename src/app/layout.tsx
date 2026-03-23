@@ -18,7 +18,7 @@ import { Toaster } from "sonner";
 import Chatbot from "@/components/shared/Chatbot";
 
 export const metadata: Metadata = {
-  title: "PrintPackJobs",
+  title: "PrintPackHub",
   description: "Job Portal for the Printing and Packaging Industry",
 };
 

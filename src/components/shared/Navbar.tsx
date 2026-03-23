@@ -56,7 +56,7 @@ export default function Navbar() {
         <nav className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
                 <Link href="/" className="flex items-center space-x-2">
-                    <span className="font-bold text-xl tracking-tight text-primary">PrintPackJobs</span>
+                    <span className="font-bold text-xl tracking-tight text-primary">PrintPackHub</span>
                 </Link>
                 {renderNavLinks()}
             </div>

@@ -40,7 +40,7 @@ export const mockUserProfiles = {
                 createdAt: new Date().toISOString()
             }
         ],
-        user: { email: "company1@printpackjobs.com" }
+        user: { email: "company1@printpackhub.com" }
     }
 };
 

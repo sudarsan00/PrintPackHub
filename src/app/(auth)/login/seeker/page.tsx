@@ -42,7 +42,7 @@ export default function SeekerLoginPage() {
     };
 
     const handleDemoFill = () => {
-        setEmail("candidate1@printpackjobs.com");
+        setEmail("candidate1@printpackhub.com");
         setPassword("seeker123");
     };
 

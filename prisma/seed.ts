@@ -5,7 +5,7 @@ process.env.DATABASE_URL = "file:./dev.db";
 const prisma = new PrismaClient();
 
 async function main() {
-    console.log("Seeding database with PrintPackJobs Mock Data...");
+    console.log("Seeding database with PrintPackHub Mock Data...");
 
     // 1. CLEAR EXISTING DATA
     await prisma.application.deleteMany();
@@ -18,7 +18,7 @@ async function main() {
     const adminPasswordHash = await bcrypt.hash("admin123", 10);
     await prisma.user.create({
         data: {
-            email: "admin@printpackjobs.com",
+            email: "admin@printpackhub.com",
             passwordHash: adminPasswordHash,
             role: "ADMIN",
         },
@@ -30,7 +30,7 @@ async function main() {
     for (let i = 1; i <= 5; i++) {
         const user = await prisma.user.create({
             data: {
-                email: `company${i}@printpackjobs.com`,
+                email: `company${i}@printpackhub.com`,
                 passwordHash: companyPasswordHash,
                 role: "COMPANY",
                 companyProfile: {
@@ -63,7 +63,7 @@ async function main() {
         const randomSkills = skillsList.sort(() => 0.5 - Math.random()).slice(0, 3).join(", ");
         const user = await prisma.user.create({
             data: {
-                email: `candidate${i}@printpackjobs.com`,
+                email: `candidate${i}@printpackhub.com`,
                 passwordHash: seekerPasswordHash,
                 role: "JOB_SEEKER",
                 jobSeekerProfile: {

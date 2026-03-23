@@ -42,7 +42,7 @@ export default function CompanyLoginPage() {
     };
 
     const handleDemoFill = () => {
-        setEmail("company1@printpackjobs.com");
+        setEmail("company1@printpackhub.com");
         setPassword("company123");
     };
 

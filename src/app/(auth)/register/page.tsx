@@ -65,7 +65,7 @@ export default function RegisterPage() {
                 <CardHeader className="space-y-1 text-center">
                     <CardTitle className="text-2xl font-bold tracking-tight">Create an account</CardTitle>
                     <CardDescription>
-                        Join PrintPackJobs to connect with top industry talent and opportunities
+                        Join PrintPackHub to connect with top industry talent and opportunities
                     </CardDescription>
                 </CardHeader>
                 <form onSubmit={handleRegister}>

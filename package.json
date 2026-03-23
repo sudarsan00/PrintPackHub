@@ -1,5 +1,5 @@
 {
-  "name": "printpackjobs",
+  "name": "printpackhub",
   "version": "0.1.0",
   "private": true,
   "prisma": {
