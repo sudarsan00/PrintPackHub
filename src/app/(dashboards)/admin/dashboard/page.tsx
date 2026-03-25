@@ -12,11 +12,11 @@ export default async function AdminDashboard() {
     }
 
     // Real-time Database Counts
-    const [userCount, companyCount, jobCount, applicationCount] = await Promise.all([
+    const [userCount, companyCount, jobCount, interactionCount] = await Promise.all([
         prisma.jobSeekerProfile.count(),
         prisma.companyProfile.count(),
         prisma.job.count(),
-        prisma.application.count(),
+        prisma.interaction.count(),
     ]);
 
     const unapprovedCompanies = await prisma.companyProfile.findMany({
@@ -49,8 +49,8 @@ export default async function AdminDashboard() {
                     <p className="text-4xl font-bold">{jobCount}</p>
                 </div>
                 <div className="bg-card border rounded-xl p-6 shadow-sm">
-                    <h3 className="text-muted-foreground font-medium mb-1">Applications</h3>
-                    <p className="text-4xl font-bold">{applicationCount}</p>
+                    <h3 className="text-muted-foreground font-medium mb-1">Company Interactions</h3>
+                    <p className="text-4xl font-bold">{interactionCount}</p>
                 </div>
             </div>
 

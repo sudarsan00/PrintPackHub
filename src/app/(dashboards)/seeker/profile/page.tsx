@@ -113,7 +113,7 @@ export default function SeekerProfilePage() {
                 <div className="space-y-2 pt-4 border-t">
                     <Label htmlFor="resume">Resume Upload (PDF/Word)</Label>
                     <Input id="resume" type="file" accept=".pdf,.doc,.docx" onChange={handleFileChange} />
-                    <p className="text-xs text-muted-foreground">Upload your latest resume to apply for jobs rapidly.</p>
+                    <p className="text-xs text-muted-foreground">Upload your latest resume to stand out to companies.</p>
                 </div>
 
                 <div className="flex justify-end pt-4">

@@ -1,8 +1,7 @@
 import prisma from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
-import ApplyButton from "./ApplyButton";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
@@ -19,24 +18,8 @@ export default async function JobDetailsPage({ params }: { params: { id: string 
     }
 
     const session = await getServerSession(authOptions);
-    let hasApplied = false;
-
     if (session?.user?.role === "JOB_SEEKER") {
-        const profile = await prisma.jobSeekerProfile.findUnique({
-            where: { userId: session.user.id }
-        });
-
-        if (profile) {
-            const application = await prisma.application.findUnique({
-                where: {
-                    jobId_jobSeekerId: {
-                        jobId: id,
-                        jobSeekerId: profile.id
-                    }
-                }
-            });
-            if (application) hasApplied = true;
-        }
+        redirect("/seeker/dashboard");
     }
 
     return (
@@ -47,12 +30,6 @@ export default async function JobDetailsPage({ params }: { params: { id: string 
                         <h1 className="text-3xl font-bold mb-2">{job.title}</h1>
                         <p className="text-xl text-muted-foreground">{job.company.companyName}</p>
                     </div>
-
-                    <ApplyButton
-                        jobId={job.id}
-                        isSeeker={session?.user?.role === "JOB_SEEKER"}
-                        initialHasApplied={hasApplied}
-                    />
                 </div>
 
                 <div className="flex flex-wrap gap-3 mb-8">

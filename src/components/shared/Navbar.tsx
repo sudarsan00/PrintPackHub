@@ -32,11 +32,6 @@ export default function Navbar() {
 
         return (
             <div className="flex items-center gap-4">
-                {role === "JOB_SEEKER" && (
-                    <Link href="/jobs" className="text-sm font-medium hover:text-primary">
-                        Find Jobs
-                    </Link>
-                )}
                 {role === "COMPANY" && (
                     <Link href="/candidates" className="text-sm font-medium hover:text-primary">
                         Find Candidates

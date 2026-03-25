@@ -23,12 +23,12 @@ export default async function CompanyJobDetailsPage({ params }: { params: { id: 
             },
         },
         include: {
-            applications: {
+            interactions: {
                 include: {
                     jobSeeker: true,
                 },
                 orderBy: {
-                    appliedAt: "desc",
+                    createdAt: "desc",
                 },
             },
         },
@@ -56,37 +56,37 @@ export default async function CompanyJobDetailsPage({ params }: { params: { id: 
                     <span className={`px-3 py-1 rounded-full text-sm font-medium ${job.isOpen ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
                         {job.isOpen ? "Open" : "Closed"}
                     </span>
-                    <span className="text-muted-foreground">{job.applications.length} Applicants</span>
+                    <span className="text-muted-foreground">{job.interactions.length} Candidates</span>
                 </div>
             </div>
 
-            <h2 className="text-2xl font-bold mb-4">Applicants</h2>
-            {job.applications.length === 0 ? (
+            <h2 className="text-2xl font-bold mb-4">Interested Candidates (Interactions)</h2>
+            {job.interactions.length === 0 ? (
                 <div className="text-center p-12 bg-muted/30 rounded-lg border border-dashed">
-                    <h3 className="text-xl font-medium">No applications yet</h3>
-                    <p className="text-muted-foreground mt-2">When candidates apply, they will appear here.</p>
+                    <h3 className="text-xl font-medium">No interactions yet</h3>
+                    <p className="text-muted-foreground mt-2">When you shortlist or request interviews, they will appear here.</p>
                 </div>
             ) : (
                 <div className="space-y-4">
-                    {job.applications.map((app) => (
-                        <div key={app.id} className="p-6 bg-card border rounded-lg shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    {job.interactions.map((interaction) => (
+                        <div key={interaction.id} className="p-6 bg-card border rounded-lg shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div>
-                                <h3 className="text-xl font-bold">{app.jobSeeker.fullName}</h3>
-                                <p className="text-muted-foreground mb-2">{app.jobSeeker.location} • {app.jobSeeker.experience} YOE</p>
+                                <h3 className="text-xl font-bold">{interaction.jobSeeker.fullName}</h3>
+                                <p className="text-muted-foreground mb-2">{interaction.jobSeeker.location} • {interaction.jobSeeker.experience} YOE</p>
                                 <div className="text-sm">
-                                    <span className="font-semibold">Skills:</span> {app.jobSeeker.skills}
+                                    <span className="font-semibold">Skills:</span> {interaction.jobSeeker.skills}
                                 </div>
                             </div>
 
                             <div className="flex flex-col items-end gap-3 w-full md:w-auto mt-4 md:mt-0">
                                 <div className="text-sm text-muted-foreground">
-                                    Applied {new Date(app.appliedAt).toLocaleDateString()}
+                                    Updated {new Date(interaction.updatedAt).toLocaleDateString()}
                                 </div>
                                 <div className="flex items-center gap-2 w-full md:w-auto">
-                                    <a href={app.jobSeeker.resumeUrl || "#"} target="_blank" rel="noopener noreferrer">
+                                    <a href={interaction.jobSeeker.resumeUrl || "#"} target="_blank" rel="noopener noreferrer">
                                         <Button variant="outline" size="sm">View Resume</Button>
                                     </a>
-                                    <ApplicationStatusSelect applicationId={app.id} currentStatus={app.status} />
+                                    <ApplicationStatusSelect applicationId={interaction.id} currentStatus={interaction.status} />
                                 </div>
                             </div>
                         </div>

@@ -8,7 +8,7 @@ async function main() {
     console.log("Seeding database with PrintPackHub Mock Data...");
 
     // 1. CLEAR EXISTING DATA
-    await prisma.application.deleteMany();
+    await prisma.interaction.deleteMany();
     await prisma.job.deleteMany();
     await prisma.companyProfile.deleteMany();
     await prisma.jobSeekerProfile.deleteMany();
@@ -112,27 +112,40 @@ async function main() {
         jobs.push(job);
     }
 
-    // 6. CREATE APPLICATIONS
-    const statuses = ["APPLIED", "UNDER_REVIEW", "SHORTLISTED", "INTERVIEW_SCHEDULED", "SELECTED", "REJECTED"];
+    // 6. CREATE INTERACTIONS (Company-Driven)
+    const interactionStatuses = ["SHORTLISTED", "INTERVIEW_REQUESTED", "AWAITING_RESPONSE", "RESCHEDULE_PENDING", "INTERVIEW_SCHEDULED", "IN_PROGRESS", "SELECTED", "REJECTED"];
 
-    let appsCreated = 0;
-    // Apply randomly (try to create up to 30 unique applications)
-    while (appsCreated < 30) {
+    let interactionsCreated = 0;
+    while (interactionsCreated < 30) {
+        const randomCompany = companies[Math.floor(Math.random() * companies.length)];
         const randomSeeker = seekers[Math.floor(Math.random() * seekers.length)];
-        const randomJob = jobs[Math.floor(Math.random() * jobs.length)];
-        const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+        // Optional job link
+        const randomJob = Math.random() > 0.5 ? jobs.find(j => j.companyId === randomCompany.id) : null;
+        const randomStatus = interactionStatuses[Math.floor(Math.random() * interactionStatuses.length)];
 
         try {
-            await prisma.application.create({
+            await prisma.interaction.create({
                 data: {
-                    jobId: randomJob.id,
+                    companyId: randomCompany.id,
                     jobSeekerId: randomSeeker.id,
+                    jobId: randomJob?.id || null,
                     status: randomStatus,
+                    proposedDate: ["INTERVIEW_REQUESTED", "AWAITING_RESPONSE", "INTERVIEW_SCHEDULED"].includes(randomStatus) ? "2026-04-10T10:00:00Z" : null,
+                    interviewMode: ["INTERVIEW_REQUESTED", "AWAITING_RESPONSE", "INTERVIEW_SCHEDULED"].includes(randomStatus) ? "Online (Zoom)" : null,
                 },
             });
-            appsCreated++;
+
+            // If selected, update isHired
+            if (randomStatus === "SELECTED") {
+                await prisma.jobSeekerProfile.update({
+                    where: { id: randomSeeker.id },
+                    data: { isHired: true }
+                });
+            }
+
+            interactionsCreated++;
         } catch (e) {
-            // Ignore unique constraint violation if they already applied to this job
+            // Ignore unique constraint violation
         }
     }
 

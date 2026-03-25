@@ -5,12 +5,20 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { redirect } from "next/navigation";
 
 export default async function JobsSearchPage(
     props: {
         searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
     }
 ) {
+    const session = await getServerSession(authOptions);
+    if (session?.user?.role === "JOB_SEEKER") {
+        redirect("/seeker/dashboard");
+    }
+
     const searchParams = await props.searchParams;
     const query = typeof searchParams.q === "string" ? searchParams.q : "";
     const loc = typeof searchParams.location === "string" ? searchParams.location : "";

@@ -30,7 +30,7 @@ export default function ApplicationStatusSelect({
         setStatus(newStatus);
         setIsUpdating(true);
         try {
-            const res = await fetch(`/api/applications/${applicationId}`, {
+            const res = await fetch(`/api/interactions/${applicationId}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ status: newStatus }),

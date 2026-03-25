@@ -27,6 +27,7 @@ export default async function CandidatesSearchPage(
     }
 
     const where: Prisma.JobSeekerProfileWhereInput = {
+        isHired: false,
         AND: [
             expWhere,
             query ? {

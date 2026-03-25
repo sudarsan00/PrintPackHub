@@ -29,7 +29,8 @@ model JobSeekerProfile {
   experience  Float    // Years of experience
   location    String
   resumeUrl   String?
-  applications Application[]
+  isHired     Boolean  @default(false)
+  interactions Interaction[]
 }
 
 model CompanyProfile {
@@ -42,6 +43,7 @@ model CompanyProfile {
   location    String
   isApproved  Boolean  @default(false)
   jobs        Job[]
+  interactions Interaction[]
 }
 
 model Job {
@@ -59,21 +61,28 @@ model Job {
   isOpen          Boolean        @default(true)
   createdAt       DateTime       @default(now())
   
-  applications    Application[]
+  interactions    Interaction[]
   
   @@index([location])
   @@index([skills])
 }
 
-model Application {
+model Interaction {
   id            String             @id @default(cuid())
-  jobId         String
-  job           Job                @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId         String?            // Optional, company might just want to interview generally or for a specific job
+  job           Job?               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  companyId     String
+  company       CompanyProfile     @relation(fields: [companyId], references: [id], onDelete: Cascade)
   jobSeekerId   String
   jobSeeker     JobSeekerProfile   @relation(fields: [jobSeekerId], references: [id], onDelete: Cascade)
-  status        String             @default("APPLIED")
-  appliedAt     DateTime           @default(now())
+  status        String             @default("SHORTLISTED") // SHORTLISTED, INTERVIEW_REQUESTED, AWAITING_RESPONSE, RESCHEDULE_PENDING, INTERVIEW_SCHEDULED, IN_PROGRESS, SELECTED, REJECTED
+  
+  proposedDate  String?
+  interviewMode String?
+  notes         String?
+  
+  createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   
-  @@unique([jobId, jobSeekerId]) // Prevent multi-apply
+  @@unique([companyId, jobSeekerId, jobId]) // Prevent duplicate interactions for the same candidate-job-company combo
 }

@@ -1,19 +1,44 @@
 import prisma from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { getServerSession } from "next-auth/next";
+import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import InitiateInteractionClient from "./InitiateInteractionClient";
+import ManageInteractionClient from "./ManageInteractionClient";
 
 export default async function CandidateProfilePage({ params }: { params: { id: string } }) {
     const { id } = await params;
+
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user.role !== "COMPANY") {
+        redirect("/login");
+    }
 
     const candidate = await prisma.jobSeekerProfile.findUnique({
         where: { id }
     });
 
-    if (!candidate) {
+    if (!candidate || candidate.isHired) {
         notFound();
     }
+
+    const companyProfile = await prisma.companyProfile.findUnique({
+        where: { userId: session.user.id },
+        include: { jobs: { where: { isOpen: true } } }
+    });
+
+    if (!companyProfile) return <div>Company profile not found</div>;
+
+    const existingInteraction = await prisma.interaction.findFirst({
+        where: {
+            companyId: companyProfile.id,
+            jobSeekerId: id,
+        },
+        orderBy: { createdAt: "desc" }
+    });
 
     return (
         <div className="container mx-auto p-4 md:p-8 max-w-4xl">
@@ -32,21 +57,12 @@ export default async function CandidateProfilePage({ params }: { params: { id: s
                             <p className="text-xl text-muted-foreground">{candidate.location}</p>
                         </div>
                     </div>
-                    <Button size="lg" className="px-8">Contact Candidate</Button>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
                     <div className="p-4 bg-muted/30 rounded-lg border">
                         <span className="text-sm text-muted-foreground block mb-1">Experience</span>
                         <span className="text-lg font-bold">{candidate.experience} Years</span>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-lg border">
-                        <span className="text-sm text-muted-foreground block mb-1">Current Location</span>
-                        <span className="text-lg font-bold">{candidate.location}</span>
-                    </div>
-                    <div className="p-4 bg-muted/30 rounded-lg border">
-                        <span className="text-sm text-muted-foreground block mb-1">Portfolio/Resume</span>
-                        <span className="text-lg font-bold">{candidate.resumeUrl ? "Available" : "Not Provided"}</span>
                     </div>
                 </div>
 
@@ -61,25 +77,21 @@ export default async function CandidateProfilePage({ params }: { params: { id: s
                             ))}
                         </div>
                     </div>
-
-                    <div>
-                        <h3 className="text-xl font-semibold mb-4 border-b pb-2">Background Summary</h3>
-                        <p className="text-slate-700 leading-relaxed italic">
-                            "Skilled professional with {candidate.experience} years of experience in the printing and packaging industry, specialized in {candidate.skills.split(",").slice(0, 2).join(" and ")}."
-                        </p>
-                    </div>
                 </div>
             </div>
 
-            {candidate.resumeUrl && (
-                <div className="bg-slate-50 rounded-xl border p-8 flex items-center justify-between">
-                    <div>
-                        <h3 className="text-lg font-semibold mb-1">Candidate Resume</h3>
-                        <p className="text-sm text-muted-foreground">Download the full CV to view detailed work history.</p>
-                    </div>
-                    <Button variant="outline">Download PDF</Button>
-                </div>
-            )}
+            <div className="bg-card border rounded-xl shadow-sm p-8 mt-8">
+                <h2 className="text-2xl font-bold mb-6">Company Action</h2>
+                {existingInteraction ? (
+                    <ManageInteractionClient interaction={existingInteraction} />
+                ) : (
+                    <InitiateInteractionClient
+                        candidateId={candidate.id}
+                        companyId={companyProfile.id}
+                        jobs={companyProfile.jobs}
+                    />
+                )}
+            </div>
         </div>
     );
 }
