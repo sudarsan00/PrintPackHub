@@ -1,10 +1,29 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
+import { PrismaAdapter } from "@auth/prisma-adapter";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import AzureADProvider from "next-auth/providers/azure-ad";
+import LinkedInProvider from "next-auth/providers/linkedin";
 import prisma from "@/lib/prisma";
 import bcrypt from "bcryptjs";
+import { Adapter } from "next-auth/adapters";
 
 export const authOptions: NextAuthOptions = {
+    adapter: PrismaAdapter(prisma) as Adapter,
     providers: [
+        GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID || "",
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+        }),
+        AzureADProvider({
+            clientId: process.env.AZURE_AD_CLIENT_ID || "",
+            clientSecret: process.env.AZURE_AD_CLIENT_SECRET || "",
+            tenantId: process.env.AZURE_AD_TENANT_ID || "",
+        }),
+        LinkedInProvider({
+            clientId: process.env.LINKEDIN_CLIENT_ID || "",
+            clientSecret: process.env.LINKEDIN_CLIENT_SECRET || "",
+        }),
         CredentialsProvider({
             name: "Credentials",
             credentials: {
@@ -16,21 +35,16 @@ export const authOptions: NextAuthOptions = {
                     throw new Error("Missing credentials");
                 }
 
-                // Database lookup
-                /* 
-                // Keep for later testing:
-                const mockUsers = [
-                    { id: "mock-admin", email: "admin@printpackhub.com", password: "admin123", role: "ADMIN" },
-                    { id: "mock-company1", email: "company1@printpackhub.com", password: "company123", role: "COMPANY" },
-                    { id: "mock-seeker1", email: "candidate1@printpackhub.com", password: "seeker123", role: "JOB_SEEKER" },
-                ];
-                */
                 const user = await prisma.user.findUnique({
                     where: { email: credentials.email },
                 });
 
-                if (!user || !user.passwordHash) {
+                if (!user) {
                     throw new Error("Invalid credentials or user not found");
+                }
+
+                if (!user.passwordHash) {
+                    throw new Error("Account registered via OAuth. Please sign in with the relevant provider.");
                 }
 
                 const isValid = await bcrypt.compare(credentials.password, user.passwordHash);
@@ -48,10 +62,22 @@ export const authOptions: NextAuthOptions = {
         }),
     ],
     callbacks: {
-        async jwt({ token, user }: { token: any; user?: any }) {
+        async jwt({ token, user }) {
+            // Initial log in
             if (user) {
                 token.id = user.id;
                 token.role = user.role;
+            }
+
+            // For OAuth, user role may not be immediately available on token, fetch if missing
+            if (!token.role && token.email) {
+                const dbUser = await prisma.user.findUnique({
+                    where: { email: token.email }
+                });
+                if (dbUser) {
+                    token.role = dbUser.role;
+                    token.id = dbUser.id;
+                }
             }
             return token;
         },
@@ -62,6 +88,24 @@ export const authOptions: NextAuthOptions = {
             }
             return session;
         },
+    },
+    events: {
+        async createUser({ user }) {
+            // Automatic profile creation for OAuth/registration
+            try {
+                await prisma.jobSeekerProfile.create({
+                    data: {
+                        userId: user.id,
+                        fullName: user.name || "Default Name",
+                        skills: "Ready to work",
+                        experience: 0,
+                        location: "Update Location",
+                    }
+                });
+            } catch (error) {
+                console.error("Error creating seeker profile during OAuth signup:", error);
+            }
+        }
     },
     session: {
         strategy: "jwt",
