@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 export default function Home() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)]">
-      <main className="flex-1 w-full flex flex-col items-center justify-center bg-gradient-to-b from-blue-50 to-white pt-24 pb-20 px-4 md:px-0">
+      <main className="flex-1 w-full flex flex-col items-center justify-center bg-linear-to-b from-blue-50 to-white pt-24 pb-20 px-4 md:px-0">
         <div className="text-center max-w-4xl space-y-8 animate-in fade-in zoom-in duration-500">
           <div className="flex justify-center">
             <Badge className="bg-primary/10 text-primary hover:bg-primary/20 hover:text-primary border-primary/20 px-4 py-1.5 text-sm font-semibold rounded-full mb-4 inline-flex items-center shadow-sm h-auto">
@@ -15,7 +15,7 @@ export default function Home() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-black tracking-tight text-slate-900 leading-[1.1]">
-            Find the perfect <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">Print Pack</span> job today.
+            Find the perfect <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-600 to-cyan-500">Print Pack</span> job today.
           </h1>
 
           <p className="text-xl md:text-2xl text-slate-600 font-medium max-w-2xl mx-auto leading-relaxed">
@@ -65,7 +65,7 @@ export default function Home() {
           <div className="bg-white/5 border border-white/10 p-10 rounded-3xl backdrop-blur-sm flex flex-col items-center justify-center text-center hover:bg-white/10 transition duration-300">
             <h3 className="text-3xl font-bold text-white mb-4">I&apos;m a Job Seeker</h3>
             <p className="text-slate-300 mb-8 max-w-xs text-lg">Build your profile, upload your resume, and get hired instantly.</p>
-            <Link href="/register" className="w-full max-w-xs">
+            <Link href="/register/seeker" className="w-full max-w-xs">
               <Button size="lg" variant="default" className="w-full rounded-xl h-14 text-lg bg-blue-600 hover:bg-blue-500 text-white border-0 shadow-lg shadow-blue-600/20">Create Profile</Button>
             </Link>
           </div>
@@ -73,7 +73,7 @@ export default function Home() {
           <div className="bg-white/5 border border-white/10 p-10 rounded-3xl backdrop-blur-sm flex flex-col items-center justify-center text-center hover:bg-white/10 transition duration-300">
             <h3 className="text-3xl font-bold text-white mb-4">I&apos;m an Employer</h3>
             <p className="text-slate-300 mb-8 max-w-xs text-lg">Post jobs, search resumes, and hire the top print talent globally.</p>
-            <Link href="/register" className="w-full max-w-xs">
+            <Link href="/register/company" className="w-full max-w-xs">
               <Button size="lg" variant="outline" className="w-full rounded-xl h-14 text-lg bg-transparent border-white/20 text-white hover:bg-white/10 hover:text-white transition-colors">Post a Job</Button>
             </Link>
           </div>

@@ -1,43 +1,69 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Building2, User } from "lucide-react";
 
-export default function LoginSelectionPage() {
+export default function LoginLandingPage() {
     return (
-        <div className="flex h-[calc(100vh-4rem)] items-center justify-center p-4 bg-gradient-to-br from-blue-50 to-slate-100">
-            <div className="w-full max-w-xl bg-white p-12 rounded-3xl shadow-2xl border border-slate-100 text-center animate-in fade-in zoom-in duration-500">
-                <h1 className="text-4xl font-extrabold tracking-tight mb-4 text-slate-900">Welcome Back</h1>
-                <p className="text-xl text-slate-500 mb-10">Choose your account type to proceed securely.</p>
-
-                <div className="grid md:grid-cols-2 gap-6">
-                    <div className="border border-blue-100 hover:border-blue-300 hover:shadow-lg transition-all p-8 rounded-2xl flex flex-col items-center justify-center bg-blue-50/50">
-                        <div className="h-16 w-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4">
-                            <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                            </svg>
-                        </div>
-                        <h3 className="text-2xl font-bold mb-2">Job Seeker</h3>
-                        <p className="text-sm text-slate-500 mb-6 flex-1">Access your profile, resumes, and track job applications.</p>
-                        <Link href="/login/seeker" className="w-full">
-                            <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700">Login as Seeker</Button>
-                        </Link>
-                    </div>
-
-                    <div className="border border-indigo-100 hover:border-indigo-300 hover:shadow-lg transition-all p-8 rounded-2xl flex flex-col items-center justify-center bg-indigo-50/50">
-                        <div className="h-16 w-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mb-4">
-                            <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
-                        </div>
-                        <h3 className="text-2xl font-bold mb-2">Employer</h3>
-                        <p className="text-sm text-slate-500 mb-6 flex-1">Post jobs, review candidates, and manage your company profile.</p>
-                        <Link href="/login/company" className="w-full">
-                            <Button size="lg" variant="outline" className="w-full border-indigo-600 text-indigo-600 hover:bg-indigo-50">Login as Employer</Button>
-                        </Link>
-                    </div>
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center p-4 bg-slate-50">
+            <div className="max-w-4xl w-full">
+                <div className="text-center mb-10">
+                    <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl mb-4">
+                        Welcome Back
+                    </h1>
+                    <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+                        Log in to your account to continue shaping the future of the printing and packaging industry.
+                    </p>
                 </div>
 
-                <div className="mt-10 text-slate-500">
-                    New to PrintPackHub? <Link href="/register" className="text-blue-600 font-medium hover:underline">Create an account</Link>
+                <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+                    {/* Seeker Card */}
+                    <Link href="/login/seeker" className="group">
+                        <Card className="h-full border-2 border-transparent transition-all duration-300 hover:border-blue-500 hover:shadow-2xl cursor-pointer">
+                            <CardHeader className="text-center pb-2">
+                                <div className="mx-auto bg-blue-100 p-4 rounded-full mb-4 group-hover:bg-blue-600 transition-colors duration-300">
+                                    <User className="h-8 w-8 text-blue-600 group-hover:text-white transition-colors duration-300" />
+                                </div>
+                                <CardTitle className="text-2xl font-bold">Job Seeker Login</CardTitle>
+                                <CardDescription className="text-base pt-2">
+                                    Access your applications, update your resume, and discover new opportunities.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="text-center pt-4">
+                                <span className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 group-hover:bg-blue-700 w-full transition-colors">
+                                    Log In as Seeker
+                                </span>
+                            </CardContent>
+                        </Card>
+                    </Link>
+
+                    {/* Company Card */}
+                    <Link href="/login/company" className="group">
+                        <Card className="h-full border-2 border-transparent transition-all duration-300 hover:border-emerald-500 hover:shadow-2xl cursor-pointer">
+                            <CardHeader className="text-center pb-2">
+                                <div className="mx-auto bg-emerald-100 p-4 rounded-full mb-4 group-hover:bg-emerald-600 transition-colors duration-300">
+                                    <Building2 className="h-8 w-8 text-emerald-600 group-hover:text-white transition-colors duration-300" />
+                                </div>
+                                <CardTitle className="text-2xl font-bold">Employer Login</CardTitle>
+                                <CardDescription className="text-base pt-2">
+                                    Manage your job postings, review applications, and hire the best talent.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="text-center pt-4">
+                                <span className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-emerald-600 group-hover:bg-emerald-700 w-full transition-colors">
+                                    Log In as Employer
+                                </span>
+                            </CardContent>
+                        </Card>
+                    </Link>
+                </div>
+
+                <div className="mt-12 text-center">
+                    <p className="text-slate-600">
+                        Don't have an account yet?{" "}
+                        <Link href="/register" className="font-semibold text-slate-900 hover:underline">
+                            Sign up here
+                        </Link>
+                    </p>
                 </div>
             </div>
         </div>

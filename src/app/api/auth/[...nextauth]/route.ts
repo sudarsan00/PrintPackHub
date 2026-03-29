@@ -1,4 +1,5 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
+import { cookies } from "next/headers";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
@@ -91,19 +92,41 @@ export const authOptions: NextAuthOptions = {
     },
     events: {
         async createUser({ user }) {
-            // Automatic profile creation for OAuth/registration
             try {
-                await prisma.jobSeekerProfile.create({
-                    data: {
-                        userId: user.id,
-                        fullName: user.name || "Default Name",
-                        skills: "Ready to work",
-                        experience: 0,
-                        location: "Update Location",
-                    }
+                // Read the intended role from cookies (set by our registration pages before calling signIn)
+                const cookieStore = await cookies();
+                const intendedRole = cookieStore.get("intended_role")?.value || "JOB_SEEKER";
+
+                // Update the NextAuth created user with the correct role
+                await prisma.user.update({
+                    where: { id: user.id },
+                    data: { role: intendedRole }
                 });
+
+                if (intendedRole === "COMPANY") {
+                    await prisma.companyProfile.create({
+                        data: {
+                            userId: user.id,
+                            companyName: user.name || "My Company",
+                            description: "New company on PrintPackHub",
+                            industry: "Printing/Packaging",
+                            location: "Update Location",
+                            isApproved: false, // Wait for admin approval if required
+                        }
+                    });
+                } else {
+                    await prisma.jobSeekerProfile.create({
+                        data: {
+                            userId: user.id,
+                            fullName: user.name || "Default Name",
+                            skills: "Ready to work",
+                            experience: 0,
+                            location: "Update Location",
+                        }
+                    });
+                }
             } catch (error) {
-                console.error("Error creating seeker profile during OAuth signup:", error);
+                console.error("Error routing user profile during OAuth signup:", error);
             }
         }
     },
